@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Help finder">
+<title>Spartan Engineering help finder</title>
+<meta name="claude:search" content="A full-screen kiosk page for hallway TV screens that rotates event promotions and lets students pick what they need right now, such as tutoring, food, stress support or career help. Picking a need shows matching campus resources with open-now status, a schematic campus map with pins, a building floor guide and a QR code to take the details along. Works by touch, keyboard number keys or a presenter remote, and has an iPad mode that fills a 4:3 tablet screen mirrored to the TV. Similar to a digital signage wayfinding directory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, direct signage voice; readable from six feet away.
+   IDEA: a campus wayfinding directory board crossed with a lobby screen.
+   PICTURE: big rolling promo + need board; then a schematic campus map with lit pins.
+   COLOUR and TYPE: Spartan green field, white, one bright lime accent; Barlow Condensed for signage heads, Atkinson Hyperlegible for everything read.
+   LAYOUT: 16:9 two-pane board; stacks below 900px for laptop preview. */
+:root{color-scheme:light dark;--g:#18453b;--g2:#0f2f28;--g3:#235e51;--lime:#c6e86b;--ink:#fff;--soft:rgba(255,255,255,.74);--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.18);--warn:#ffd27a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--g);color:var(--ink);font:clamp(16px,1.15vw,24px)/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--lime);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:1.2em;padding:.7em max(2.5vw,16px);background:var(--g2);flex-wrap:wrap}
+.top h1{font-size:clamp(24px,2.2vw,46px);letter-spacing:.01em}
+.here{display:flex;align-items:center;gap:.45em;color:var(--soft)}
+.here i{width:.8em;height:.8em;border-radius:50%;background:var(--lime);box-shadow:0 0 0 .3em rgba(198,232,107,.25)}
+.clock{margin-left:auto;text-align:right;font-family:"Barlow Condensed";font-size:clamp(22px,1.8vw,38px);line-height:1}
+.clock small{display:block;font-family:"Atkinson Hyperlegible";font-size:.5em;color:var(--soft)}
+</style>
+<header class="top">
+  <h1>Find help on campus</h1>
+  <span class="here"><i></i>You are here: <span id="hereName">Engineering Building</span></span>
+  <div class="clock" id="clock"></div>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:max(1.6vw,14px);padding:max(1.6vw,14px) max(2.5vw,16px);min-height:calc(100vh - 9em)}
+.promo{position:relative;border-radius:1.2em;overflow:hidden;background:var(--g3);display:flex;flex-direction:column;min-height:420px}
+.slide{position:absolute;inset:0;padding:clamp(22px,3vw,64px);display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transition:opacity .8s}
+.slide.on{opacity:1}
+.slide svg.art{position:absolute;inset:0;width:100%;height:100%}
+.slide .txt{position:relative;max-width:34em}
+.tag{display:inline-block;background:var(--lime);color:var(--g2);font-weight:700;padding:.2em .7em;border-radius:99px;font-size:.85em}
+.slide h2{font-size:clamp(36px,4.4vw,96px);margin:.25em 0 .2em}
+.slide p{margin:0;font-size:1.15em;color:#f1f6ee}
+.slide .when{margin-top:.6em;font-weight:700}
+.dots{position:absolute;right:1.2em;bottom:1.2em;display:flex;gap:.5em}
+.dots b{width:.7em;height:.7em;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots b.on{background:var(--lime)}
+.needs{display:flex;flex-direction:column;gap:.7em}
+.needs h2{font-size:clamp(28px,2.4vw,52px)}
+.needs .sub{color:var(--soft);margin:0 0 .3em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;flex:1}
+.need{display:flex;flex-direction:column;justify-content:space-between;gap:.4em;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:.9em;padding:.8em;min-height:5.6em;transition:background .2s,border-color .2s}
+.need:hover,.need:focus-visible{background:rgba(198,232,107,.16);border-color:var(--lime)}
+.need .k{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.4em;background:var(--lime);color:var(--g2);font-weight:700}
+.need .l{font-weight:700;line-height:1.2}
+.hint{color:var(--soft);font-size:.85em;margin:0}
+@media(max-width:900px){.board{grid-template-columns:1fr}.promo{min-height:380px}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="home" class="board">
+  <section class="promo" id="promo" aria-label="Upcoming events"></section>
+  <section class="needs" aria-labelledby="nh">
+    <h2 id="nh">What do you need right now?</h2>
+    <p class="sub">Tap a box, or press its number on the keyboard or remote.</p>
+    <div class="grid" id="needGrid"></div>
+    <p class="hint"><span id="foot"></span> <span id="upd"></span></p>
+  </section>
+</main>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:max(1.6vw,14px);padding:max(1.6vw,14px) max(2.5vw,16px)}
+.rhead{grid-column:1/-1;display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+.rhead h2{font-size:clamp(30px,3vw,64px)}
+.back{background:var(--lime);color:var(--g2);border:0;border-radius:99px;padding:.5em 1.1em;font-weight:700;min-height:44px}
+.crisis{grid-column:1/-1;background:var(--warn);color:#2b1d00;border-radius:.8em;padding:.7em 1em;font-weight:700}
+.list{display:flex;flex-direction:column;gap:.6em}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4em 1em;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:.9em;padding:.85em 1em}
+.card.sel{border-color:var(--lime);background:rgba(198,232,107,.14)}
+.card h3{font-size:1.5em}
+.card .what{grid-column:1/-1;margin:0;color:#eef4ea}
+.card .where{color:var(--soft)}
+.st{white-space:nowrap;font-weight:700;align-self:start;font-size:.9em;padding:.15em .6em;border-radius:99px;background:rgba(255,255,255,.12)}
+.st.open{background:var(--lime);color:var(--g2)}
+.side{display:flex;flex-direction:column;gap:max(1vw,10px)}
+.mapbox{position:relative;background:#e9efe4;border-radius:1em;overflow:hidden;aspect-ratio:1000/600}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapnote{position:absolute;left:.7em;bottom:.5em;color:#3e5a50;font-size:.7em}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:max(1vw,10px)}
+.floors{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:.8em}
+.floors h3{font-size:1.2em;margin-bottom:.4em}
+.fl{display:grid;grid-template-columns:4.5em minmax(0,1fr);align-items:center;gap:.6em;margin:.3em 0}
+.fl b{font-family:"Barlow Condensed";font-size:1.15em}
+.fl span{border-radius:.4em;padding:.35em .6em;background:rgba(255,255,255,.07);font-size:.85em;color:var(--soft)}
+.fl.on span{background:var(--lime);color:var(--g2);font-weight:700}
+.take{background:#fff;color:var(--g2);border-radius:1em;padding:.8em;text-align:center;width:min(13em,100%)}
+.take #qr{display:grid;place-items:center;min-height:9em}
+.take #qr img,.take #qr canvas{width:9em!important;height:9em!important}
+.take p{margin:.4em 0 0;font-size:.8em;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:900px){.res{grid-template-columns:1fr}}
+@media(max-width:520px){.lower{grid-template-columns:1fr}.take{width:100%}}
+</style>
+<main id="results" class="res hide" aria-live="polite">
+  <div class="rhead">
+    <button class="back" id="back">← All needs <span class="kb">(0)</span></button>
+    <h2 id="rTitle"></h2>
+  </div>
+  <div class="crisis hide" id="crisis"></div>
+  <div class="list" id="list"></div>
+  <div class="side">
+    <div class="mapbox">
+      <svg viewBox="0 0 1000 600" role="img" aria-label="Schematic campus map">
+        <rect width="1000" height="600" fill="#e9efe4"/>
+        <path d="M0 330 C140 300 240 350 360 320 S560 290 660 330 S860 360 1000 320" fill="none" stroke="#9cc4d8" stroke-width="26" stroke-linecap="round"/>
+        <text x="80" y="300" fill="#5b8aa1" font-size="20" font-style="italic">Red Cedar River</text>
+        <g stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round">
+          <path d="M0 38 H1000"/><path d="M585 38 V600"/><path d="M0 430 H1000"/><path d="M300 38 V600"/>
+          <path d="M380 60 C470 120 520 120 640 90"/><path d="M820 38 V600"/>
+        </g>
+        <g fill="#7f9890" font-size="17">
+          <text x="14" y="28">Grand River Ave</text><text x="594" y="590">Farm Ln</text>
+          <text x="14" y="420">Shaw Ln</text>
+        </g>
+        <g id="pins"></g>
+      </svg>
+      <span class="mapnote">Schematic, not to scale</span>
+    </div>
+    <div class="lower">
+      <div class="floors">
+        <h3>Inside the Engineering Building</h3>
+        <div id="floors"></div>
+      </div>
+      <div class="take">
+        <div id="qr"></div>
+        <p id="qrTxt">Scan to take it with you</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<style>
+/* iPad mode: a 4:3 iPad mirrored to the TV. Fills the screen, no page scrolling, big thumb targets. */
+.ipad body{font-size:19px;display:flex;flex-direction:column;height:100vh;overflow:hidden;-webkit-user-select:none;user-select:none}
+.ipad main{flex:1;min-height:0}
+.ipad .top{padding:.55em 24px}
+.ipad .top h1{font-size:34px}
+.ipad .clock{font-size:30px}
+.ipad .board{display:flex;flex-direction:column;min-height:0;padding:16px 24px;gap:16px}
+.ipad .promo{flex:1;min-height:240px}
+.ipad .slide{padding:28px 32px}
+.ipad .slide h2{font-size:clamp(40px,5vw,68px)}
+.ipad .needs{flex:none;gap:.5em}
+.ipad .needs h2{font-size:34px}
+.ipad .sub,.ipad .kb{display:none}
+.ipad .need{min-height:4.3em;flex-direction:row;align-items:center;justify-content:flex-start;gap:.7em;padding:.7em .9em}
+.ipad .need:active,.ipad .card:active{background:rgba(198,232,107,.3)}
+.ipad .hint{font-size:13px}
+.ipad #results{overflow-y:auto;padding:16px 24px}
+.ipad .back{min-height:56px;padding:.5em 1.4em;font-size:1.05em}
+.ipad .card{padding:.75em .9em}
+.ipad .card h3{font-size:1.35em}
+.ipad .take{width:10em;padding:.6em}.ipad .floors h3{font-size:1.05em}.ipad .fl{grid-template-columns:4em minmax(0,1fr)}
+.ipad .take #qr{min-height:7.5em}
+.ipad .take #qr img,.ipad .take #qr canvas{width:7.5em!important;height:7.5em!important}
+@media (orientation:landscape){
+  .ipad #results{grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+  .ipad .rhead{grid-row:1}.ipad .crisis{grid-row:2}
+  .ipad .list{grid-row:3;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
+  .ipad .side{grid-row:3;min-height:0}
+  .ipad .mapbox{flex:1;aspect-ratio:auto;min-height:180px}
+  .ipad .lower{flex:none}
+  .ipad .floors{padding:.6em .8em}
+  .ipad .fl{margin:.2em 0}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* All content lives in data.json. This page re-checks it every few minutes,
+   keeps the last good version if an edit has a typo, and fully reloads once a night. */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* iPad mode: on automatically for a touch tablet; force with #ipad, turn off with #tv */
+const tablet=matchMedia("(pointer:coarse) and (min-width:700px) and (max-aspect-ratio:3/2)");
+function mode(){const h=location.hash;document.documentElement.classList.toggle("ipad",h==="#ipad"||(h!=="#tv"&&tablet.matches))}
+mode();addEventListener("hashchange",mode);addEventListener("resize",mode);
+
+const DAYS=["sun","mon","tue","wed","thu","fri","sat"];
+const dayIdx=s=>DAYS.indexOf(String(s).trim().slice(0,3).toLowerCase());
+function parseDays(str){
+  return String(str).split(",").flatMap(part=>{
+    const [a,b]=part.split(/[-–]/);const i=dayIdx(a);
+    if(b===undefined)return i>=0?[i]:[];
+    const j=dayIdx(b),out=[];if(i<0||j<0)return out;
+    for(let k=i;;k=(k+1)%7){out.push(k);if(k===j)break}return out});
+}
+const okTime=t=>/^\d{1,2}:\d{2}$/.test(String(t));
+const mins=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
+const t12=s=>{let[h,m]=s.split(":").map(Number);const ap=h>=12?"pm":"am";h=h%12||12;return h+(m?":"+String(m).padStart(2,"0"):"")+" "+ap};
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+let D=null,sig="",cur=[],sel=0,curNeed=null;
+
+/* Check an edited file before using it. Throws a readable message on a mistake. */
+function prepare(d){
+  if(!d||typeof d!=="object")throw Error("file is empty");
+  for(const k of["places","needs","resources","promos"])if(!d[k])throw Error(`missing "${k}" section`);
+  const keys=new Set(d.needs.map(n=>n.key));
+  d.resources.forEach((r,i)=>{
+    const who=`resource ${i+1} (${r.name||"no name"})`;
+    if(!r.name)throw Error(who+" has no name");
+    if(!d.places[r.place])throw Error(`${who} uses unknown place "${r.place}"`);
+    if(!Array.isArray(r.needs))throw Error(who+": needs must be a list");
+    r.needs.forEach(k=>{if(!keys.has(k))throw Error(`${who} uses unknown need "${k}"`)});
+    r._h=(r.hours||[]).map(h=>{
+      if(!okTime(h.open)||!okTime(h.close))throw Error(who+": times must look like 09:00 or 17:30");
+      const ds=parseDays(h.days);if(!ds.length)throw Error(`${who}: can't read days "${h.days}"`);
+      return[ds,h.open,h.close]});
+  });
+  d.settings=Object.assign({buildingName:"Engineering Building",homePlace:"egr",checkEveryMinutes:5,nightlyReloadHour:3,idleSeconds:60,footnote:""},d.settings||{});
+  return d;
+}
+
+function status(r){
+  if(!r._h.length)return{open:false,txt:"Scan for hours"};
+  const d=new Date(),day=d.getDay(),now=d.getHours()*60+d.getMinutes();
+  for(const[ds,o,c]of r._h)if(ds.includes(day)&&now>=mins(o)&&now<mins(c))return{open:true,txt:"Open now · until "+t12(c)};
+  for(let i=0;i<8;i++){const dd=(day+i)%7;
+    const hit=r._h.filter(([ds])=>ds.includes(dd)).map(([,o])=>o).filter(o=>i>0||mins(o)>now).sort((a,b)=>mins(a)-mins(b))[0];
+    if(hit)return{open:false,txt:"Opens "+(i===0?"today":i===1?"tomorrow":DN[dd])+" "+t12(hit)}}
+  return{open:false,txt:"Scan for hours"};
+}
+
+/* clock */
+function tick(){const d=new Date();$("#clock").innerHTML=esc(d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+"<small>"+esc(d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))+"</small>"}
+tick();setInterval(tick,15000);
+
+/* promos */
+const art=c=>`<svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="${esc(c||"#2c6b5a")}"/><circle cx="650" cy="110" r="190" fill="#fff" opacity=".07"/><circle cx="690" cy="90" r="110" fill="#c6e86b" opacity=".18"/><path d="M0 380 Q200 300 420 360 T800 330 V500 H0Z" fill="#0f2f28" opacity=".55"/><path d="M0 430 Q260 380 520 420 T800 400 V500 H0Z" fill="#0f2f28" opacity=".6"/></svg>`;
+let pi=0;
+setInterval(()=>{const s=document.querySelectorAll(".slide"),d=document.querySelectorAll(".dots b");if(s.length<2)return;
+  s[pi%s.length].classList.remove("on");d[pi%d.length].classList.remove("on");pi=(pi+1)%s.length;s[pi].classList.add("on");d[pi].classList.add("on")},8000);
+
+function render(){
+  const S=D.settings;
+  $("#hereName").textContent=S.buildingName;
+  $("#foot").textContent=S.footnote;
+  $("#crisis").textContent=D.crisisText||"";
+  pi=0;
+  $("#promo").innerHTML=D.promos.map((p,i)=>`<div class="slide${i?"":" on"}">${art(p.color)}<div class="txt"><span class="tag">${esc(p.tag)}</span><h2>${esc(p.title)}</h2><p>${esc(p.text)}</p><p class="when">${esc(p.when)}</p></div></div>`).join("")+`<div class="dots">${D.promos.map((_,i)=>`<b class="${i?"":"on"}"></b>`).join("")}</div>`;
+  $("#needGrid").innerHTML=D.needs.map((n,i)=>`<button class="need" data-k="${esc(n.key)}"><span class="k">${i+1}</span><span class="l">${esc(n.label)}</span></button>`).join("");
+}
+function stamp(ok,msg){
+  const t=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  $("#upd").textContent=ok?"":` Content check at ${t} failed (${msg}); showing the last good version.`;
+}
+
+$("#needGrid").addEventListener("click",e=>{const b=e.target.closest(".need");if(b)show(b.dataset.k)});
+
+function show(k){
+  const n=D.needs.find(x=>x.key===k);if(!n)return;
+  const P=D.places,home=D.settings.homePlace;
+  curNeed=k;
+  cur=D.resources.filter(r=>r.needs.includes(k)).sort((a,b)=>(status(b).open-status(a).open)||(P[a.place].walkMinutes||0)-(P[b.place].walkMinutes||0));
+  $("#rTitle").textContent=n.label;
+  $("#crisis").classList.toggle("hide",!n.crisisBanner);
+  $("#list").innerHTML=cur.length?cur.map((r,i)=>{const s=status(r),pl=P[r.place];
+    const dist=r.place===home?"In this building":`about ${pl.walkMinutes} min walk`;
+    return `<button class="card" data-i="${i}"><h3>${esc(r.name)}</h3><span class="st${s.open?" open":""}">${esc(s.txt)}</span><p class="what">${esc(r.what)}</p><span class="where">${esc(r.room)} · ${esc(dist)}</span></button>`}).join(""):`<p>No places listed for this yet.</p>`;
+  $("#home").classList.add("hide");$("#results").classList.remove("hide");
+  pick(0);
+}
+function pick(i){
+  sel=i;document.querySelectorAll(".card").forEach((c,j)=>c.classList.toggle("sel",j===i));
+  const r=cur[i];if(!r)return;
+  const P=D.places,home=D.settings.homePlace,used=new Set(cur.map(x=>x.place));
+  $("#pins").innerHTML=Object.entries(P).map(([id,p])=>{
+    const on=id===r.place,lit=used.has(id),here=id===home,left=p.labelSide==="left",dx=(left?-14:14)*(on?1.4:1);
+    const fill=on?"#c6e86b":lit?"#18453b":"#b5c4bc";
+    return `<g opacity="${lit||here?1:.55}">${on?`<circle cx="${+p.x}" cy="${+p.y}" r="30" fill="#c6e86b" opacity=".35"/>`:""}<circle cx="${+p.x}" cy="${+p.y}" r="${on?16:11}" fill="${fill}" stroke="#0f2f28" stroke-width="3"/>${here?`<circle cx="${+p.x}" cy="${+p.y}" r="4" fill="#0f2f28"/>`:""}<text x="${+p.x+dx}" y="${+p.y+7}" text-anchor="${left?"end":"start"}" font-size="${on?26:19}" font-weight="${on?700:400}" fill="#0f2f28" paint-order="stroke" stroke="#e9efe4" stroke-width="6">${esc(p.name)}${here?" (you)":""}</text></g>`}).join("");
+  const inHome=cur.filter(x=>x.place===home);
+  $("#floors").innerHTML=(D.floors||[]).map(f=>{const here=inHome.filter(x=>x.floor===f.floor);
+    return `<div class="fl${r.place===home&&r.floor===f.floor?" on":""}"><b>${esc(f.label)}</b><span>${here.length?esc(here.map(x=>x.name).join(", ")):"—"}</span></div>`}).join("");
+  $("#qr").innerHTML="";
+  try{new QRCode($("#qr"),{text:r.url,width:240,height:240,colorDark:"#0f2f28",colorLight:"#ffffff"})}catch(e){}
+  $("#qrTxt").textContent=String(r.url||"").replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"");
+  document.querySelectorAll(".card")[i]?.scrollIntoView({block:"nearest"});
+}
+$("#list").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)pick(+c.dataset.i)});
+function home(){$("#results").classList.add("hide");$("#home").classList.remove("hide");curNeed=null}
+$("#back").addEventListener("click",home);
+
+/* keyboard / presenter remote */
+document.addEventListener("keydown",e=>{
+  if(!D)return;idle();
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=D.needs.length){show(D.needs[n-1].key);return}
+  if(e.key==="0"||e.key==="Escape"||e.key==="Backspace"){home();return}
+  if($("#results").classList.contains("hide"))return;
+  if(["ArrowDown","ArrowRight","PageDown"].includes(e.key)){e.preventDefault();pick(Math.min(sel+1,cur.length-1))}
+  if(["ArrowUp","ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();pick(Math.max(sel-1,0))}
+});
+let it;function idle(){clearTimeout(it);it=setTimeout(home,((D&&D.settings.idleSeconds)||60)*1000)}
+["pointerdown","touchstart"].forEach(ev=>document.addEventListener(ev,idle,{passive:true}));
+
+/* load content, then keep checking for edits */
+function use(txt){const d=prepare(JSON.parse(txt));D=d;sig=txt;render();if(curNeed)show(curNeed)}
+async function load(){
+  try{
+    const res=await fetch("data.json?t="+Date.now(),{cache:"no-store"});
+    if(!res.ok)throw Error("data.json not found (HTTP "+res.status+")");
+    const txt=await res.text();
+    if(txt!==sig){use(txt);try{localStorage.setItem("hf-data",txt)}catch(_){}}
+    stamp(true);
+  }catch(e){
+    console.warn("Help finder:",e.message);
+    if(!D){try{const t=localStorage.getItem("hf-data");if(t)use(t)}catch(_){}}
+    if(!D)$("#needGrid").innerHTML=`<p>Content is loading. If this stays, check data.json: ${esc(e.message)}</p>`;
+    stamp(false,e.message);
+  }
+}
+(function loop(){load().finally(()=>setTimeout(loop,((D&&D.settings.checkEveryMinutes)||5)*60000))})();
+
+/* full reload once a night so design changes come through too */
+(function nightly(){
+  const now=new Date(),t=new Date(now);t.setHours((D&&D.settings.nightlyReloadHour)??3,0,0,0);
+  if(t<=now)t.setDate(t.getDate()+1);
+  setTimeout(()=>location.reload(),t-now);
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "_howToEdit": "Edit text between quotes only. Keep every comma and bracket. After you commit, the TVs update within about 5-15 minutes. If the page stops updating, paste this file into jsonlint.com to find the typo. Full guide: README.md",
+
+  "settings": {
+    "buildingName": "Engineering Building",
+    "homePlace": "egr",
+    "checkEveryMinutes": 5,
+    "nightlyReloadHour": 3,
+    "idleSeconds": 60,
+    "footnote": "Sample events and placeholder room numbers shown. Food Bank hours from University Health and Wellbeing."
+  },
+
+  "promos": [
+    { "tag": "This week in the GLC", "title": "Power Hours", "text": "Bring your problem sets. Tutors and coaches on hand for ME, ECE, CSE and math.", "when": "Mon–Thu · 4–6 pm · Guided Learning Center", "color": "#2c6b5a" },
+    { "tag": "Mentoring", "title": "WIE Connect", "text": "Get matched with an upper-level mentor who has been where you are.", "when": "Sign-ups open now · Women in Engineering", "color": "#245a6b" },
+    { "tag": "Lunch & Learn", "title": "Internship search, decoded", "text": "The Center walks through resumes, career fair prep and what recruiters look for.", "when": "Wed · 12–1 pm · lunch provided", "color": "#4b5f2a" },
+    { "tag": "Drop-in advising", "title": "Questions about next semester?", "text": "No appointment. Stop by the GLC for a quick conversation with an advisor.", "when": "Mon–Thu · 1–4 pm", "color": "#5a3f6b" }
+  ],
+
+  "needs": [
+    { "key": "course", "label": "Stuck on coursework" },
+    { "key": "write", "label": "Writing a paper or report" },
+    { "key": "stress", "label": "Stressed or overwhelmed", "crisisBanner": true },
+    { "key": "food", "label": "Food or basic needs" },
+    { "key": "money", "label": "Money or financial aid" },
+    { "key": "career", "label": "Career or internship" },
+    { "key": "access", "label": "Accessibility & accommodations" },
+    { "key": "people", "label": "Find my people" },
+    { "key": "study", "label": "A place or plan to study" }
+  ],
+
+  "crisisText": "In crisis or worried about your safety? Call or text 988, or call 911. CAPS can also be reached 24/7 at 517-355-8270.",
+
+  "floors": [
+    { "floor": 3, "label": "Third" },
+    { "floor": 2, "label": "Second" },
+    { "floor": 1, "label": "First" }
+  ],
+
+  "places": {
+    "egr":    { "name": "Engineering Bldg",   "x": 640, "y": 470, "walkMinutes": 0,  "labelSide": "right" },
+    "wells":  { "name": "Wells Hall",         "x": 470, "y": 400, "walkMinutes": 6,  "labelSide": "left" },
+    "bessey": { "name": "Bessey Hall",        "x": 630, "y": 240, "walkMinutes": 10, "labelSide": "right" },
+    "lib":    { "name": "Main Library",       "x": 540, "y": 285, "walkMinutes": 9,  "labelSide": "left" },
+    "ssb":    { "name": "Student Services",   "x": 640, "y": 175, "walkMinutes": 12, "labelSide": "right" },
+    "olin":   { "name": "Olin Health Center", "x": 470, "y": 150, "walkMinutes": 15, "labelSide": "left" },
+    "union":  { "name": "MSU Union",          "x": 340, "y": 70,  "walkMinutes": 20, "labelSide": "right" }
+  },
+
+  "resources": [
+    { "name": "Guided Learning Center", "place": "egr", "floor": 1, "room": "Room placeholder", "what": "Free drop-in tutoring for engineering courses, study groups and Power Hours.", "url": "https://www.egr.msu.edu/dpo/academics/guided-learning-center", "hours": [ { "days": "Mon-Thu", "open": "10:00", "close": "18:00" } ], "needs": ["course", "study"] },
+    { "name": "CSE Help Room", "place": "egr", "floor": 3, "room": "Room placeholder", "what": "Drop-in help for computer science and engineering courses.", "url": "https://helproom.cse.msu.edu/", "needs": ["course"] },
+    { "name": "Math Learning Center", "place": "wells", "room": "D101 Wells Hall", "what": "Free walk-in help for 100 and 200 level math. Bring your MSU ID.", "url": "https://math.msu.edu/MLC", "needs": ["course"] },
+    { "name": "Learning Resources Center", "place": "bessey", "room": "Bessey Hall", "what": "Study skills, time management and tutoring support.", "url": "https://lrc.msu.edu/", "needs": ["course", "study"] },
+    { "name": "The Writing Center", "place": "bessey", "room": "300 Bessey Hall, plus the Main Library", "what": "One-on-one help at any stage: lab reports, essays, resumes, grad school statements.", "url": "https://writing.msu.edu/", "needs": ["write", "career"] },
+    { "name": "Counseling & Psychiatric Services (CAPS)", "place": "olin", "room": "3rd floor, Olin Health Center", "what": "Free counseling for enrolled students. Drop in for screening, no appointment needed.", "url": "https://caps.msu.edu/", "needs": ["stress"] },
+    { "name": "CAPS at the MSU Union", "place": "union", "room": "MSU Union", "what": "A second CAPS location in central campus.", "url": "https://caps.msu.edu/", "needs": ["stress"] },
+    { "name": "Spartan Shelf – Olin", "place": "olin", "room": "Room 151, Olin Health Center", "what": "Free grocery pick-up from the MSU Food Bank. Appointment required.", "url": "https://foodbank.msu.edu/", "hours": [ { "days": "Tue, Wed", "open": "10:00", "close": "17:00" } ], "needs": ["food"] },
+    { "name": "Spartan Shelf – Union", "place": "union", "room": "Room 25, MSU Union (ground level)", "what": "Self-shop food pantry. Evening and Saturday hours. Appointment required.", "url": "https://foodbank.msu.edu/", "hours": [ { "days": "Tue", "open": "15:00", "close": "20:00" }, { "days": "Thu", "open": "10:00", "close": "20:00" }, { "days": "Sat", "open": "10:00", "close": "14:00" } ], "needs": ["food", "money"] },
+    { "name": "Office of Financial Aid", "place": "ssb", "room": "Student Services Building", "what": "Questions about aid, emergency funds, FAFSA and bills.", "url": "https://finaid.msu.edu/", "needs": ["money"] },
+    { "name": "Office of Supportive Services", "place": "bessey", "room": "209 Bessey Hall", "what": "Coaching and support for first-generation, Pell-eligible and CAAP students.", "url": "https://oss.msu.edu/", "needs": ["money", "people"] },
+    { "name": "Resource Center for Persons with Disabilities", "place": "bessey", "room": "120 Bessey Hall", "what": "Register for accommodations: testing, notes, housing, access.", "url": "https://www.rcpd.msu.edu/", "needs": ["access"] },
+    { "name": "The Center (engineering careers)", "place": "egr", "floor": 1, "room": "Room placeholder", "what": "Resume reviews, internship and co-op search, interview prep.", "url": "https://www.egr.msu.edu/", "hours": [ { "days": "Mon-Fri", "open": "09:00", "close": "17:00" } ], "needs": ["career"] },
+    { "name": "Engineering drop-in advising", "place": "egr", "floor": 1, "room": "In the GLC", "what": "Quick questions about classes, majors and next semester.", "url": "https://www.egr.msu.edu/", "hours": [ { "days": "Mon-Thu", "open": "13:00", "close": "16:00" } ], "needs": ["course", "career"] },
+    { "name": "Office of Inclusive Excellence", "place": "egr", "floor": 2, "room": "Room placeholder", "what": "Community, mentoring, student orgs and a place to land in Engineering.", "url": "https://www.egr.msu.edu/", "hours": [ { "days": "Mon-Fri", "open": "08:00", "close": "17:00" } ], "needs": ["people", "stress"] },
+    { "name": "Women in Engineering", "place": "egr", "floor": 2, "room": "Room placeholder", "what": "WIE Connect mentoring, events and peer community.", "url": "https://www.egr.msu.edu/", "needs": ["people", "career"] },
+    { "name": "MSU Main Library", "place": "lib", "room": "Main Library", "what": "Quiet floors, group rooms you can reserve, and research help.", "url": "https://lib.msu.edu/", "needs": ["study"] }
+  ]
+}
